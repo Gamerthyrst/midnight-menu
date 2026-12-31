@@ -125,7 +125,13 @@ const MENU = [
       how: "Pour the gin over ice and top with grapefruit juice." },
     { name: "Sherry Cobbler", glass: "tall", colours: ["#f3b04a", "#d9853a", "#b8433a"],
       items: ["3 shots sherry", "Orange juice", "Drizzle of grenadine"],
-      how: "Pour the sherry over plenty of ice. Add a good splash of orange juice and a small drizzle of grenadine, then stir." }
+      how: "Pour the sherry over plenty of ice. Add a good splash of orange juice and a small drizzle of grenadine, then stir." },
+    { name: "Blood Orange Collins", glass: "tall", colours: ["#ffd9a8", "#ffb37a", "#ff8a5c"],
+      items: ["2 shots Beefeater blood orange gin", "1 shot lemon juice", "Lemonade"],
+      how: "Pour the gin and lemon juice over ice, top with lemonade and add a slice of lemon." },
+    { name: "Berry Bramble", glass: "tall", colours: ["#ffc2cc", "#f0708c", "#b81f4a"],
+      items: ["2 shots berry gin", "1 shot lemon juice", "Drizzle of grenadine"],
+      how: "Pour the gin and lemon juice over plenty of ice and stir. Drizzle the grenadine over the top." }
   ]},
   { name: "Skittles", note: "Pick your flavour. All served over ice.", drinks: [
     { name: "Red Skittle", glass: "tall", colours: ["#ff9aa2", "#f0405a", "#c9183a"],
@@ -156,7 +162,16 @@ const MENU = [
       how: "Pour the rum over ice and top with pineapple juice. Drizzle in the grenadine slowly so it sinks." },
     { name: "Creamy Brandy", glass: "tall", colours: ["#f3dfc6", "#e0bf98", "#c99b6d"], milk: true,
       items: ["1 shot brandy", "2 shots Baileys"],
-      how: "Pour both over ice and stir until cold." }
+      how: "Pour both over ice and stir until cold." },
+    { name: "Cuba Libre", glass: "tall", colours: ["#9a5a30", "#5f2f1a", "#38190f"],
+      items: ["2 shots dark rum", "Squeeze of lime", "Cola"],
+      how: "Squeeze a quarter of a lime over ice and drop it in. Add the rum and top with cola." },
+    { name: "Rosy Daiquiri", glass: "tall", colours: ["#ffb08f", "#f27a6b", "#d9435a"],
+      items: ["2 shots spiced rum", "1 shot lime juice", "Drizzle of grenadine"],
+      how: "Shake everything with ice in a jar or shaker, then strain into a glass. Add more grenadine if it’s too sharp." },
+    { name: "Cherry Limeade", glass: "tall", colours: ["#ffc9c4", "#f57f86", "#dc3c57"],
+      items: ["2 shots cherry rum", "Squeeze of lime", "Lemonade"],
+      how: "Squeeze half a lime over ice, add the rum and top with lemonade." }
   ]},
   { name: "Warm", note: "Served hot, so mind your fingers.", drinks: [
     { name: "Toffee Apple Toddy", glass: "mug", colours: ["#f3b552", "#dc8a2e"],
@@ -176,7 +191,10 @@ const MENU = [
       how: "Fill a mug with half coffee and half hot chocolate, then stir in the Baileys." },
     { name: "Rum Hot Chocolate", glass: "mug", colours: ["#b9826a", "#6f3d2d", "#43221a"], milk: true,
       items: ["2 shots dark rum", "Hot chocolate", "Pinch of cinnamon"],
-      how: "Make the hot chocolate, stir in the rum and dust with cinnamon." }
+      how: "Make the hot chocolate, stir in the rum and dust with cinnamon." },
+    { name: "Brandy Hot Toddy", glass: "mug", colours: ["#f6cf7e", "#dd9a3f"],
+      items: ["2 shots brandy", "Squeeze of lemon", "Hot water", "Sugar or honey", "Pinch of cinnamon"],
+      how: "Stir the brandy, lemon and cinnamon into a mug of hot water. Sweeten to taste." }
   ]},
   { name: "Shots", note: "Half and half in one shot glass.", drinks: [
     { name: "Cherry Bakewell-ish", glass: "shot", colours: ["#ffb98a", "#e0304e"],
@@ -210,7 +228,10 @@ const MENU = [
       how: "Half fill an iced glass with pineapple juice, then top with orangeade." },
     { name: "Spiced Hot Chocolate", glass: "mug", colours: ["#a86f55", "#7a4634", "#55291f"], free: true, milk: true,
       items: ["Hot chocolate", "Pinch of cinnamon", "Pinch of nutmeg"],
-      how: "Make the hot chocolate and stir in the spices." }
+      how: "Make the hot chocolate and stir in the spices." },
+    { name: "Grapefruit and Lime Cooler", glass: "tall", colours: ["#ffe1d6", "#ffb9b0", "#ff9696"], free: true,
+      items: ["Pink grapefruit juice", "Squeeze of lime", "Lemonade"],
+      how: "Half fill an iced glass with grapefruit juice, add the lime and top with lemonade." }
   ]},
   { name: "For the toast", note: "Have one ready by five to twelve.", drinks: [
     { name: "Midnight Pink", glass: "flute", colours: ["#ffd9d6", "#ffa3ae", "#f2718f"],
@@ -249,7 +270,7 @@ menuEl.innerHTML = MENU.map((s, i) => `
       <details class="drink">
         <summary>${glass(d)}<div>
           <h3>${d.name}</h3>
-          <p class="contents">${d.items.map(x => x.replace(/^(\d+ shots?|Half|Pinch of|Dash of|Splash of|Drizzle of) /, "")).map((x, n) => n ? x.replace(/^(Orange|Cranberry|Pink|Lemonade|Apple|Pineapple|Cola|Any|Hot|Grenadine)/, m => m.toLowerCase()) : x[0].toUpperCase() + x.slice(1)).join(", ")}</p>
+          <p class="contents">${d.items.map(x => x.replace(/^(\d+ shots?|Half|Pinch of|Dash of|Splash of|Drizzle of|Squeeze of) /, "")).map((x, n) => n ? x.replace(/^(Orange|Cranberry|Pink|Lemonade|Apple|Pineapple|Cola|Any|Hot|Grenadine|Sugar)/, m => m.toLowerCase()) : x[0].toUpperCase() + x.slice(1)).join(", ")}</p>
           ${d.free ? '<span class="tag">Alcohol-free</span>' : ""}${d.milk ? '<span class="tag milk">Contains milk</span>' : ""}
           <span class="how"></span>
         </div></summary>
