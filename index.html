@@ -116,7 +116,16 @@ const MENU = [
       how: "Pour the Sourz and gin over ice. Top with equal parts apple juice and lemonade." },
     { name: "Classic Pimm’s", glass: "tall", colours: ["#e79a4e", "#c96a2c", "#a8481f"],
       items: ["2 shots Pimm’s", "6 shots lemonade", "Any fruit you have"],
-      how: "Fill a glass with ice and fruit, add the Pimm’s and lemonade, and stir gently." }
+      how: "Fill a glass with ice and fruit, add the Pimm’s and lemonade, and stir gently." },
+    { name: "Fuzzy Navel", glass: "tall", colours: ["#ffc65c", "#ffa43a", "#ff8a3d"],
+      items: ["2 shots peach schnapps", "Orange juice"],
+      how: "Pour the schnapps over ice, top with orange juice and stir." },
+    { name: "Blood Orange Greyhound", glass: "tall", colours: ["#ffb199", "#ff8a73", "#f0604f"],
+      items: ["2 shots Beefeater blood orange gin", "Pink grapefruit juice"],
+      how: "Pour the gin over ice and top with grapefruit juice." },
+    { name: "Sherry Cobbler", glass: "tall", colours: ["#f3b04a", "#d9853a", "#b8433a"],
+      items: ["3 shots sherry", "Orange juice", "Drizzle of grenadine"],
+      how: "Pour the sherry over plenty of ice. Add a good splash of orange juice and a small drizzle of grenadine, then stir." }
   ]},
   { name: "Skittles", note: "Pick your flavour. All served over ice.", drinks: [
     { name: "Red Skittle", glass: "tall", colours: ["#ff9aa2", "#f0405a", "#c9183a"],
@@ -138,7 +147,16 @@ const MENU = [
       how: "Pour the rum over ice and top with cola." },
     { name: "Jäger Spice", glass: "tall", colours: ["#96602f", "#5e3419", "#36200f"],
       items: ["1 shot Jägermeister", "1 shot spiced rum", "Cola"],
-      how: "Pour both shots over ice, top with cola and stir once." }
+      how: "Pour both shots over ice, top with cola and stir once." },
+    { name: "Captain’s Orangeade", glass: "tall", colours: ["#ffae42", "#f98a24", "#d9661a"],
+      items: ["2 shots spiced rum", "Orangeade"],
+      how: "Pour the rum over ice and top with orangeade." },
+    { name: "Cherry Pineapple", glass: "tall", colours: ["#ffe06a", "#ffb64a", "#d63148"],
+      items: ["2 shots cherry rum", "Pineapple juice", "Drizzle of grenadine"],
+      how: "Pour the rum over ice and top with pineapple juice. Drizzle in the grenadine slowly so it sinks." },
+    { name: "Creamy Brandy", glass: "tall", colours: ["#f3dfc6", "#e0bf98", "#c99b6d"], milk: true,
+      items: ["1 shot brandy", "2 shots Baileys"],
+      how: "Pour both over ice and stir until cold." }
   ]},
   { name: "Warm", note: "Served hot, so mind your fingers.", drinks: [
     { name: "Toffee Apple Toddy", glass: "mug", colours: ["#f3b552", "#dc8a2e"],
@@ -152,7 +170,13 @@ const MENU = [
       how: "Make the coffee a little stronger than usual, then stir in the cream liqueur." },
     { name: "Strawberry Hot Chocolate", glass: "mug", colours: ["#f6b9c4", "#8f5146", "#5d2e27"], milk: true,
       items: ["2 shots Tequila Rose", "Hot chocolate"],
-      how: "Make the hot chocolate, let it cool for a minute, then stir in the Tequila Rose." }
+      how: "Make the hot chocolate, let it cool for a minute, then stir in the Tequila Rose." },
+    { name: "Boozy Mocha", glass: "mug", colours: ["#e8cdb0", "#7d4a30", "#40221a"], milk: true,
+      items: ["2 shots Baileys", "Hot coffee", "Hot chocolate"],
+      how: "Fill a mug with half coffee and half hot chocolate, then stir in the Baileys." },
+    { name: "Rum Hot Chocolate", glass: "mug", colours: ["#b9826a", "#6f3d2d", "#43221a"], milk: true,
+      items: ["2 shots dark rum", "Hot chocolate", "Pinch of cinnamon"],
+      how: "Make the hot chocolate, stir in the rum and dust with cinnamon." }
   ]},
   { name: "Shots", note: "Half and half in one shot glass.", drinks: [
     { name: "Cherry Bakewell-ish", glass: "shot", colours: ["#ffb98a", "#e0304e"],
@@ -160,7 +184,13 @@ const MENU = [
       how: "Chill both bottles first if you can, then pour one after the other." },
     { name: "Toffee Apple Pie", glass: "shot", colours: ["#f0c25a", "#c8662a"],
       items: ["Half Sourz toffee apple", "Half hot apple gin", "Pinch of cinnamon"],
-      how: "Pour both into the glass and dust with cinnamon." }
+      how: "Pour both into the glass and dust with cinnamon." },
+    { name: "Strawberries and Cream", glass: "shot", colours: ["#f5e3cd", "#f7a9bb"], milk: true,
+      items: ["Half Tequila Rose", "Half Baileys"],
+      how: "Pour in the Tequila Rose, then add the Baileys slowly over the back of a spoon." },
+    { name: "Cherry Bomb", glass: "shot", colours: ["#d8263f", "#3a1a12"],
+      items: ["Half Jägermeister", "Half Sourz cherry"],
+      how: "Chill both bottles first if you can, then pour one after the other." }
   ]},
   { name: "Alcohol-free", note: "No alcohol in any of these.", drinks: [
     { name: "Sunrise", glass: "tall", colours: ["#ffd24d", "#ff9d3a", "#dd2c4a"], free: true,
@@ -171,7 +201,16 @@ const MENU = [
       how: "Half fill an iced glass with the two juices, then top with lemonade." },
     { name: "Spiced Apple", glass: "mug", colours: ["#f7cc6b", "#dc9836"], free: true,
       items: ["Hot apple juice", "Pinch of cinnamon"],
-      how: "Warm the apple juice with the cinnamon and pour into a mug." }
+      how: "Warm the apple juice with the cinnamon and pour into a mug." },
+    { name: "Shirley Temple", glass: "tall", colours: ["#ffe3c2", "#ffb08a", "#e0355a"], free: true,
+      items: ["Lemonade", "Splash of orange juice", "Drizzle of grenadine"],
+      how: "Fill an iced glass with lemonade, add the orange juice, then drizzle in the grenadine." },
+    { name: "Tropical Orangeade", glass: "tall", colours: ["#ffe066", "#ffbf3f", "#ff9326"], free: true,
+      items: ["Orangeade", "Pineapple juice"],
+      how: "Half fill an iced glass with pineapple juice, then top with orangeade." },
+    { name: "Spiced Hot Chocolate", glass: "mug", colours: ["#a86f55", "#7a4634", "#55291f"], free: true, milk: true,
+      items: ["Hot chocolate", "Pinch of cinnamon", "Pinch of nutmeg"],
+      how: "Make the hot chocolate and stir in the spices." }
   ]},
   { name: "For the toast", note: "Have one ready by five to twelve.", drinks: [
     { name: "Midnight Pink", glass: "flute", colours: ["#ffd9d6", "#ffa3ae", "#f2718f"],
