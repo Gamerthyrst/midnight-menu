@@ -36,6 +36,12 @@
   nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
   .filters { display: flex; gap: .5rem; overflow-x: auto; padding: .75rem 0; scrollbar-width: none; }
   .filters::-webkit-scrollbar { display: none; }
+  .search { padding-top: .75rem; }
+  .search input { width: 100%; min-height: 48px; padding: 0 1.1rem; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: 400 1rem var(--body); }
+  .search input::placeholder { color: var(--soft); opacity: 1; }
+  .search input::-webkit-search-cancel-button { filter: invert(1) grayscale(1) brightness(2); }
+  .results { padding-top: 1.5rem; color: var(--soft); }
+  .results:empty { display: none; }
   button { font: 600 1rem/1 var(--body); cursor: pointer; border-radius: 99px; white-space: nowrap; min-height: 44px; padding: 0 1.1rem; }
   .filters button { background: transparent; color: var(--text); border: 1px solid var(--line); }
   .filters button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
@@ -47,7 +53,7 @@
   .note { color: var(--soft); margin-top: .25rem; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: .9rem; margin-top: 1.1rem; align-items: start; }
 
-  .drink { background: var(--card); border-radius: 18px; border: 2px solid transparent; scroll-margin: 90px; }
+  .drink { background: var(--card); border-radius: 18px; border: 2px solid transparent; scroll-margin: 150px; }
   .drink.picked { border-color: var(--orange); }
   summary { display: grid; grid-template-columns: 64px 1fr; gap: .9rem; align-items: center; padding: 1rem; cursor: pointer; list-style: none; border-radius: 16px; }
   summary::-webkit-details-marker { display: none; }
@@ -84,7 +90,11 @@
   <button class="surprise" id="surprise" type="button">Pick one for me</button>
 </header>
 
-<nav aria-label="Filter drinks"><div class="wrap filters" id="filters"></div></nav>
+<nav aria-label="Search and filter drinks">
+  <div class="wrap search"><input type="search" id="search" placeholder="Search drinks or ingredients" aria-label="Search drinks or ingredients" autocomplete="off" enterkeyhint="search"></div>
+  <div class="wrap filters" id="filters"></div>
+</nav>
+<p class="wrap results" id="results" role="status"></p>
 <main class="wrap" id="menu"></main>
 
 <footer class="wrap">
@@ -314,18 +324,45 @@ filters.innerHTML = ["All", ...MENU.map(s => s.name)].map((n, i) =>
 filters.addEventListener("click", e => {
   const b = e.target.closest("button");
   if (!b) return;
-  filters.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-  menuEl.querySelectorAll("section").forEach(s => {
-    s.hidden = b.dataset.filter !== "-1" && s.dataset.section !== b.dataset.filter;
-  });
-  const navTop = menuEl.offsetTop - filters.offsetHeight;
-  if (window.scrollY > navTop) window.scrollTo(0, navTop);
+  searchEl.value = "";
+  show(b.dataset.filter);
 });
+
+// Search looks at drink names, ingredients and labels, across the whole menu
+const searchEl = document.getElementById("search");
+const results = document.getElementById("results");
+const words = t => t.normalize("NFD").replace(/[\u0300-\u036f’']/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+const allDrinks = MENU.flatMap(s => s.drinks);
+menuEl.querySelectorAll(".drink").forEach((el, i) => {
+  const d = allDrinks[i];
+  el.words = words([d.name, el.querySelector(".contents").textContent, d.free ? "alcohol-free" : "",
+    d.milk ? "milk" : "", { shot: "shot", mug: "hot warm" }[d.glass] || ""].join(" "));
+});
+function show(section) {
+  const query = words(searchEl.value).map(w => w.length > 3 ? w.replace(/s$/, "") : w);
+  let found = 0;
+  filters.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.filter === section));
+  menuEl.querySelectorAll("section").forEach(s => {
+    let any = false;
+    s.querySelectorAll(".drink").forEach(d => {
+      const match = query.every(q => d.words.some(w => w.startsWith(q)));
+      d.hidden = !match;
+      if (match) { any = true; found++; }
+    });
+    s.hidden = !any || (section !== "-1" && s.dataset.section !== section);
+  });
+  results.textContent = !query.length ? "" : found ? `${found} ${found === 1 ? "drink" : "drinks"} found`
+    : "Nothing matches that. Try one ingredient, such as rum or lime.";
+  const top = document.querySelector("header").offsetHeight;
+  if (window.scrollY > top) window.scrollTo({ top, behavior: "instant" });
+}
+searchEl.addEventListener("input", () => show("-1"));
+searchEl.addEventListener("keydown", e => { if (e.key === "Enter") searchEl.blur(); });
 
 document.getElementById("surprise").addEventListener("click", () => {
   const old = menuEl.querySelector(".picked");
   if (old) { old.classList.remove("picked"); old.open = false; }
-  const choices = [...menuEl.querySelectorAll("section:not([hidden]) .drink")].filter(d => d !== old);
+  const choices = [...menuEl.querySelectorAll("section:not([hidden]) .drink:not([hidden])")].filter(d => d !== old);
   const pick = choices[Math.floor(Math.random() * choices.length)];
   if (!pick) return;
   pick.classList.add("picked");
