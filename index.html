@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2b1030">
+<title>The Midnight Menu</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍹</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #2b1030;
+    --card: #3d1a42;
+    --line: #6b3f6e;
+    --text: #fff1e8;
+    --soft: #dcbdd3;
+    --orange: #ffa45c;
+    --mint: #9be3c0;
+    --display: "Shrikhand", Georgia, serif;
+    --body: "Figtree", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; background: var(--bg); }
+  body { background: var(--bg); color: var(--text); font: 400 1rem/1.5 var(--body); }
+  .wrap { width: min(1040px, 100% - 2rem); margin-inline: auto; }
+
+  header { padding: 3rem 0 1.75rem; }
+  h1 { font: 400 clamp(3rem, 14vw, 6.5rem)/.95 var(--display); color: var(--orange); text-wrap: balance; }
+  .intro { margin-top: 1rem; max-width: 34rem; font-size: 1.1rem; color: var(--soft); }
+  .clock { margin-top: 1.25rem; font-weight: 700; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  .clock:empty { display: none; }
+
+  nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .filters { display: flex; gap: .5rem; overflow-x: auto; padding: .75rem 0; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  button { font: 600 1rem/1 var(--body); cursor: pointer; border-radius: 99px; white-space: nowrap; min-height: 44px; padding: 0 1.1rem; }
+  .filters button { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .filters button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .surprise { margin-top: 1.5rem; background: var(--orange); color: var(--bg); border: 0; min-height: 50px; padding: 0 1.5rem; }
+  :focus-visible { outline: 3px solid var(--mint); outline-offset: 3px; }
+
+  section { padding-top: 2.5rem; }
+  h2 { font: 400 2rem/1.1 var(--display); }
+  .note { color: var(--soft); margin-top: .25rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); gap: .9rem; margin-top: 1.1rem; align-items: start; }
+
+  .drink { background: var(--card); border-radius: 18px; border: 2px solid transparent; scroll-margin: 90px; }
+  .drink.picked { border-color: var(--orange); }
+  summary { display: grid; grid-template-columns: 64px 1fr; gap: .9rem; align-items: center; padding: 1rem; cursor: pointer; list-style: none; border-radius: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary svg { width: 64px; height: 84px; }
+  h3 { font: 700 1.2rem/1.2 var(--body); }
+  .contents { color: var(--soft); margin-top: .25rem; line-height: 1.4; }
+  .tag { display: inline-block; margin: .5rem .6rem 0 0; font-size: .875rem; font-weight: 700; color: var(--mint); }
+  .tag.milk { color: var(--orange); }
+  .how { display: block; margin-top: .5rem; font-size: .9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .how::after { content: "How to make it"; }
+  [open] .how::after { content: "Hide recipe"; }
+  .recipe { padding: 0 1rem 1.1rem; }
+  .recipe ul { padding-left: 1.2rem; margin-bottom: .7rem; }
+
+  footer { margin-top: 3rem; padding: 1.5rem 0 3rem; border-top: 1px solid var(--line); color: var(--soft); }
+  footer p + p { margin-top: .5rem; }
+
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    html, body, .drink { background: #fff; color: #000; }
+    nav, .surprise, .how, .clock { display: none; }
+    h1, .contents, .note, .intro, .tag, .tag.milk, footer { color: #000; }
+    .drink { border: 1px solid #aaa; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <!-- Change your bar name here, and in the <title> near the top -->
+  <h1>The Midnight Menu</h1>
+  <p class="intro">Pick a drink, tap it for the recipe, and help yourself. One shot is 25ml.</p>
+  <p class="clock" id="clock"></p>
+  <button class="surprise" id="surprise" type="button">Pick one for me</button>
+</header>
+
+<nav aria-label="Filter drinks"><div class="wrap filters" id="filters"></div></nav>
+<main class="wrap" id="menu"></main>
+
+<footer class="wrap">
+  <p>Drinks marked “Contains milk” use a cream liqueur or hot chocolate. Check the bottles for other allergens.</p>
+  <p>Please drink responsibly, and don’t drink and drive.</p>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   EDIT YOUR MENU HERE
+   glass:   "tall", "shot", "mug" or "flute"
+   colours: top of the glass to the bottom
+   milk / free: add "milk: true" or "free: true" to show a label
+   Ran out of something? Delete that drink's { ... }, block.
+------------------------------------------------------------------- */
+const MENU = [
+  { name: "Long and fruity", note: "Served over ice.", drinks: [
+    { name: "Blood Orange Sunset", glass: "tall", colours: ["#ffb03b", "#ff7a2f", "#d3203f"],
+      items: ["2 shots Beefeater blood orange gin", "Orange juice", "Grenadine"],
+      how: "Pour the gin over ice and top with orange juice. Drizzle in the grenadine slowly so it sinks." },
+    { name: "Cornish Beach", glass: "tall", colours: ["#ff9f45", "#f0605a", "#d42f55"],
+      items: ["1 shot peach schnapps", "1 shot berry gin", "Cranberry juice", "Orange juice"],
+      how: "Add the schnapps, gin and cranberry juice to ice, then top with orange juice." },
+    { name: "Pink Berry Fizz", glass: "tall", colours: ["#ffd0d6", "#ff9db0", "#f56f94"],
+      items: ["2 shots berry gin", "Pink grapefruit juice", "Lemonade"],
+      how: "Half fill an iced glass with the gin and grapefruit juice, then top with lemonade." },
+    { name: "Orchard Sour", glass: "tall", colours: ["#e6ee8a", "#b9dc55", "#8fc63d"],
+      items: ["1 shot Sourz apple", "1 shot hot apple gin", "Apple juice", "Lemonade"],
+      how: "Pour the Sourz and gin over ice. Top with equal parts apple juice and lemonade." },
+    { name: "Classic Pimm’s", glass: "tall", colours: ["#e79a4e", "#c96a2c", "#a8481f"],
+      items: ["2 shots Pimm’s", "6 shots lemonade", "Any fruit you have"],
+      how: "Fill a glass with ice and fruit, add the Pimm’s and lemonade, and stir gently." }
+  ]},
+  { name: "Skittles", note: "Pick your flavour. All served over ice.", drinks: [
+    { name: "Red Skittle", glass: "tall", colours: ["#ff9aa2", "#f0405a", "#c9183a"],
+      items: ["2 shots Sourz cherry", "2 shots peach schnapps", "Lemonade"],
+      how: "Pour the Sourz and schnapps over ice, then top with lemonade." },
+    { name: "Green Skittle", glass: "tall", colours: ["#d5f28a", "#9bdc3f", "#5fb52a"],
+      items: ["2 shots Sourz apple", "2 shots peach schnapps", "Lemonade"],
+      how: "Pour the Sourz and schnapps over ice, then top with lemonade." },
+    { name: "Toffee Apple Skittle", glass: "tall", colours: ["#ffdf8c", "#f5ae3d", "#d07a22"],
+      items: ["2 shots Sourz toffee apple", "2 shots peach schnapps", "Lemonade"],
+      how: "Pour the Sourz and schnapps over ice, then top with lemonade." }
+  ]},
+  { name: "Rum and dark", note: "Served over ice.", drinks: [
+    { name: "Pineapple Punch", glass: "tall", colours: ["#ffd75e", "#ffab3d", "#d9502f"],
+      items: ["1 shot dark rum", "1 shot spiced rum", "Pineapple juice", "Orange juice", "Dash of grenadine", "Dash of Angostura"],
+      how: "Pour the rums over ice, top with equal parts of both juices, then add the grenadine and Angostura." },
+    { name: "Cherry Cola", glass: "tall", colours: ["#8a3a35", "#5c1b22", "#3b0d16"],
+      items: ["2 shots cherry rum", "Cola"],
+      how: "Pour the rum over ice and top with cola." },
+    { name: "Jäger Spice", glass: "tall", colours: ["#96602f", "#5e3419", "#36200f"],
+      items: ["1 shot Jägermeister", "1 shot spiced rum", "Cola"],
+      how: "Pour both shots over ice, top with cola and stir once." }
+  ]},
+  { name: "Warm", note: "Served hot, so mind your fingers.", drinks: [
+    { name: "Toffee Apple Toddy", glass: "mug", colours: ["#f3b552", "#dc8a2e"],
+      items: ["1 shot spiced rum", "1 shot Sourz toffee apple", "Hot apple juice", "Pinch of cinnamon"],
+      how: "Warm the apple juice with the cinnamon. Pour into a mug, then stir in the shots." },
+    { name: "Midnight Mulled Wine", glass: "mug", colours: ["#a51f45", "#6d102f"],
+      items: ["Mulled wine", "1 shot brandy"],
+      how: "Warm the mulled wine gently without boiling it. Pour into a mug and add the brandy." },
+    { name: "Irish Cream Coffee", glass: "mug", colours: ["#f1dcc0", "#8d5a37", "#4f2c19"], milk: true,
+      items: ["2 shots Baileys or Ballycastle", "Hot coffee"],
+      how: "Make the coffee a little stronger than usual, then stir in the cream liqueur." },
+    { name: "Strawberry Hot Chocolate", glass: "mug", colours: ["#f6b9c4", "#8f5146", "#5d2e27"], milk: true,
+      items: ["2 shots Tequila Rose", "Hot chocolate"],
+      how: "Make the hot chocolate, let it cool for a minute, then stir in the Tequila Rose." }
+  ]},
+  { name: "Shots", note: "Half and half in one shot glass.", drinks: [
+    { name: "Cherry Bakewell-ish", glass: "shot", colours: ["#ffb98a", "#e0304e"],
+      items: ["Half Sourz cherry", "Half peach schnapps"],
+      how: "Chill both bottles first if you can, then pour one after the other." },
+    { name: "Toffee Apple Pie", glass: "shot", colours: ["#f0c25a", "#c8662a"],
+      items: ["Half Sourz toffee apple", "Half hot apple gin", "Pinch of cinnamon"],
+      how: "Pour both into the glass and dust with cinnamon." }
+  ]},
+  { name: "Alcohol-free", note: "No alcohol in any of these.", drinks: [
+    { name: "Sunrise", glass: "tall", colours: ["#ffd24d", "#ff9d3a", "#dd2c4a"], free: true,
+      items: ["Orange juice", "Pineapple juice", "Grenadine"],
+      how: "Fill an iced glass with equal parts of both juices. Drizzle in the grenadine slowly so it sinks." },
+    { name: "Cranberry Sparkle", glass: "tall", colours: ["#ffb3bd", "#f0647e", "#cf2c51"], free: true,
+      items: ["Cranberry juice", "Pink grapefruit juice", "Lemonade"],
+      how: "Half fill an iced glass with the two juices, then top with lemonade." },
+    { name: "Spiced Apple", glass: "mug", colours: ["#f7cc6b", "#dc9836"], free: true,
+      items: ["Hot apple juice", "Pinch of cinnamon"],
+      how: "Warm the apple juice with the cinnamon and pour into a mug." }
+  ]},
+  { name: "For the toast", note: "Have one ready by five to twelve.", drinks: [
+    { name: "Midnight Pink", glass: "flute", colours: ["#ffd9d6", "#ffa3ae", "#f2718f"],
+      items: ["1 shot peach schnapps", "Lemonade", "Splash of cranberry juice"],
+      how: "Pour the schnapps, top with lemonade and finish with the cranberry." },
+    { name: "Midnight Pink, alcohol-free", glass: "flute", colours: ["#ffe0de", "#ffb0b8", "#ee5f82"], free: true,
+      items: ["Lemonade", "Splash of cranberry juice", "Drizzle of grenadine"],
+      how: "Fill the glass with lemonade, then add the cranberry and grenadine." }
+  ]}
+];
+/* ------------------------- end of menu --------------------------- */
+
+const GLASSES = {
+  tall:  { outline: "M14 6 L50 6 L45 80 L19 80 Z", top: 18 },
+  shot:  { outline: "M17 36 L47 36 L42 80 L22 80 Z", top: 42 },
+  mug:   { outline: "M10 26 L46 26 L46 72 Q46 80 38 80 L18 80 Q10 80 10 72 Z", top: 33, extra: "M46 36 h5 q8 0 8 9 v6 q0 9 -8 9 h-5" },
+  flute: { outline: "M23 4 L41 4 Q44 44 32 52 Q20 44 23 4 Z", top: 13, extra: "M32 52 V78 M21 80 H43" }
+};
+let uid = 0;
+function glass(d) {
+  const g = GLASSES[d.glass] || GLASSES.tall, id = "g" + uid++;
+  const last = Math.max(1, d.colours.length - 1);
+  const stops = d.colours.map((c, i) => `<stop offset="${i / last}" stop-color="${c}"/>`).join("");
+  return `<svg viewBox="0 0 64 84" aria-hidden="true"><defs>
+    <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops}</linearGradient>
+    <clipPath id="c${id}"><path d="${g.outline}"/></clipPath></defs>
+    <rect x="0" y="${g.top}" width="64" height="${(d.glass === "flute" ? 52 : 80) - g.top}" fill="url(#${id})" clip-path="url(#c${id})"/>
+    <path d="${g.outline} ${g.extra || ""}" fill="none" stroke="#fff1e8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+
+const menuEl = document.getElementById("menu");
+menuEl.innerHTML = MENU.map((s, i) => `
+  <section data-section="${i}" aria-labelledby="s${i}">
+    <h2 id="s${i}">${s.name}</h2><p class="note">${s.note}</p>
+    <div class="grid">${s.drinks.map(d => `
+      <details class="drink">
+        <summary>${glass(d)}<div>
+          <h3>${d.name}</h3>
+          <p class="contents">${d.items.map(x => x.replace(/^(\d+ shots?|Half|Pinch of|Dash of|Splash of|Drizzle of) /, "")).map((x, n) => n ? x.replace(/^(Orange|Cranberry|Pink|Lemonade|Apple|Pineapple|Cola|Any|Hot|Grenadine)/, m => m.toLowerCase()) : x[0].toUpperCase() + x.slice(1)).join(", ")}</p>
+          ${d.free ? '<span class="tag">Alcohol-free</span>' : ""}${d.milk ? '<span class="tag milk">Contains milk</span>' : ""}
+          <span class="how"></span>
+        </div></summary>
+        <div class="recipe"><ul>${d.items.map(x => `<li>${x}</li>`).join("")}</ul><p>${d.how}</p></div>
+      </details>`).join("")}
+    </div>
+  </section>`).join("");
+
+const filters = document.getElementById("filters");
+filters.innerHTML = ["All", ...MENU.map(s => s.name)].map((n, i) =>
+  `<button type="button" data-filter="${i - 1}" aria-pressed="${i === 0}">${n}</button>`).join("");
+filters.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  filters.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  menuEl.querySelectorAll("section").forEach(s => {
+    s.hidden = b.dataset.filter !== "-1" && s.dataset.section !== b.dataset.filter;
+  });
+  const navTop = menuEl.offsetTop - filters.offsetHeight;
+  if (window.scrollY > navTop) window.scrollTo(0, navTop);
+});
+
+document.getElementById("surprise").addEventListener("click", () => {
+  const old = menuEl.querySelector(".picked");
+  if (old) { old.classList.remove("picked"); old.open = false; }
+  const choices = [...menuEl.querySelectorAll("section:not([hidden]) .drink")].filter(d => d !== old);
+  const pick = choices[Math.floor(Math.random() * choices.length)];
+  if (!pick) return;
+  pick.classList.add("picked");
+  pick.open = true;
+  pick.querySelector("summary").focus({ preventScroll: true });
+  pick.scrollIntoView({ block: "center" });
+});
+
+// Counts down on 31 December, says Happy New Year on 1 January, hidden otherwise
+const clock = document.getElementById("clock");
+function tick() {
+  const now = new Date();
+  if (now.getMonth() === 11 && now.getDate() === 31) {
+    const s = Math.floor((new Date(now.getFullYear() + 1, 0, 1) - now) / 1000);
+    const p = n => String(n).padStart(2, "0");
+    clock.textContent = `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)} until midnight`;
+  } else {
+    clock.textContent = now.getMonth() === 0 && now.getDate() === 1 ? `Happy New Year ${now.getFullYear()}!` : "";
+  }
+}
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
