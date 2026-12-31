@@ -242,6 +242,26 @@ const MENU = [
       items: ["Tropical juice", "Squeeze of lime", "Lemonade"],
       how: "Half fill an iced glass with tropical juice, add the lime and top with lemonade." }
   ]},
+  { name: "Tea, coffee and fizzy", note: "The classics, all alcohol-free.", drinks: [
+    { name: "Tea", glass: "mug", colours: ["#d9a06a", "#b8763f"], free: true,
+      items: ["Tea bag", "Milk and sugar to taste"],
+      how: "Pour on boiling water, brew for 3 to 4 minutes, then add milk and sugar if you like." },
+    { name: "Coffee", glass: "mug", colours: ["#8a5a3a", "#4a2a1a"], free: true,
+      items: ["Coffee", "Milk and sugar to taste"],
+      how: "Make it as strong as you like, then add milk and sugar if you want them." },
+    { name: "Hot Chocolate", glass: "mug", colours: ["#b57a5f", "#6a3a2b"], free: true, milk: true,
+      items: ["Hot chocolate"],
+      how: "Follow the instructions on the tub or sachet, and stir well." },
+    { name: "Lemonade", glass: "tall", colours: ["#f8fbf2", "#e6f0dc"], free: true,
+      items: ["Lemonade", "Ice", "Slice of lemon or lime"],
+      how: "Pour over ice and add a slice of lemon or lime." },
+    { name: "Cola", glass: "tall", colours: ["#7a4426", "#3a1b0f"], free: true,
+      items: ["Cola", "Ice", "Slice of lemon or lime"],
+      how: "Pour over ice and add a slice of lemon or lime." },
+    { name: "Orangeade", glass: "tall", colours: ["#ffb347", "#ff8c1f"], free: true,
+      items: ["Orangeade", "Ice"],
+      how: "Pour over ice." }
+  ]},
   { name: "For the toast", note: "Have one ready by five to twelve.", drinks: [
     { name: "Midnight Pink", glass: "flute", colours: ["#ffd9d6", "#ffa3ae", "#f2718f"],
       items: ["1 shot peach schnapps", "Lemonade", "Splash of cranberry juice"],
@@ -279,7 +299,7 @@ menuEl.innerHTML = MENU.map((s, i) => `
       <details class="drink">
         <summary>${glass(d)}<div>
           <h3>${d.name}</h3>
-          <p class="contents">${d.items.map(x => x.replace(/^(\d+ shots?|Half|Pinch of|Dash of|Splash of|Drizzle of|Squeeze of) /, "")).map((x, n) => n ? x.replace(/^(Orange|Cranberry|Pink|Lemonade|Apple|Pineapple|Cola|Any|Hot|Grenadine|Sugar|Tropical)/, m => m.toLowerCase()) : x[0].toUpperCase() + x.slice(1)).join(", ")}</p>
+          <p class="contents">${d.items.map(x => x.replace(/^(\d+ shots?|Half|Pinch of|Dash of|Splash of|Drizzle of|Squeeze of) /, "")).map((x, n) => n ? x.replace(/^(Orange|Cranberry|Pink|Lemonade|Apple|Pineapple|Cola|Any|Hot|Grenadine|Sugar|Tropical|Milk|Ice|Slice)/, m => m.toLowerCase()) : x[0].toUpperCase() + x.slice(1)).join(", ")}</p>
           ${d.free ? '<span class="tag">Alcohol-free</span>' : ""}${d.milk ? '<span class="tag milk">Contains milk</span>' : ""}
           <span class="how"></span>
         </div></summary>
