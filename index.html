@@ -149,6 +149,35 @@ const MENU = [
       items: ["2 shots gin of your choice", "Lemonade", "Slice of lemon"],
       how: "Pour the gin over ice, top with lemonade and add the lemon." }
   ]},
+  { name: "Fizz", note: "Made with prosecco. Pour it last, and slowly.", drinks: [
+    { name: "Mimosa", glass: "flute", colours: ["#ffd766", "#ffb02e"],
+      items: ["Half fresh orange juice", "Half prosecco"],
+      how: "Pour in the orange juice, then top slowly with prosecco." },
+    { name: "Peach Fizz", glass: "flute", colours: ["#ffe3b8", "#ffb98a"],
+      items: ["1 shot peach schnapps", "Prosecco"],
+      how: "Pour in the schnapps, then top slowly with prosecco." },
+    { name: "Poinsettia-ish", glass: "flute", colours: ["#f58a95", "#cf2746"],
+      items: ["Cranberry juice", "Squeeze of orange", "Prosecco"],
+      how: "Fill a third of the glass with cranberry juice, add the orange, then top slowly with prosecco." },
+    { name: "Blood Orange Royale", glass: "flute", colours: ["#ffcf9a", "#ff8550"],
+      items: ["1 shot Beefeater blood orange gin", "Prosecco", "Slice of orange"],
+      how: "Pour in the gin, top slowly with prosecco and add the orange." },
+    { name: "Blood Orange 75", glass: "flute", colours: ["#ffe6a8", "#ffab62"],
+      items: ["1 shot Beefeater blood orange gin", "½ shot lemon juice", "1 tsp sugar", "Prosecco"],
+      how: "Stir the sugar into the lemon juice and gin until dissolved, then top slowly with prosecco." },
+    { name: "Berry Royale", glass: "flute", colours: ["#ffc9d3", "#ea4f78"],
+      items: ["1 shot berry gin", "Drizzle of grenadine", "Prosecco"],
+      how: "Pour in the gin and grenadine, then top slowly with prosecco." },
+    { name: "Classic Champagne Cocktail", glass: "flute", colours: ["#f9dd92", "#d9973e"],
+      items: ["1 tsp sugar", "2 dashes of Angostura", "1 shot brandy", "Prosecco"],
+      how: "Soak the sugar with the Angostura in the glass, add the brandy, then top slowly with prosecco." },
+    { name: "Pimm’s Royale", glass: "flute", colours: ["#f2b56c", "#b9582a"],
+      items: ["1 shot Pimm’s", "Prosecco", "Slice of orange"],
+      how: "Pour in the Pimm’s, top slowly with prosecco and add the orange." },
+    { name: "Sourz Spritz", glass: "flute", colours: ["#ffc2c0", "#ee4a62"],
+      items: ["1 shot Sourz cherry or apple", "Prosecco", "Splash of lemonade"],
+      how: "Pour in the Sourz, top slowly with prosecco and finish with the lemonade." }
+  ]},
   { name: "Skittles", note: "Pick your flavour. All served over ice.", drinks: [
     { name: "Red Skittle", glass: "tall", colours: ["#ff9aa2", "#f0405a", "#c9183a"],
       items: ["2 shots Sourz cherry", "2 shots peach schnapps", "Lemonade"],
@@ -205,7 +234,10 @@ const MENU = [
       how: "Stir the sugar and Angostura into the rum until dissolved. Add ice, stir until cold and finish with the peel." },
     { name: "Baileys on Ice", glass: "short", colours: ["#ecd3b3", "#cda678"], milk: true,
       items: ["2 shots Baileys", "Ice"],
-      how: "Pour over plenty of ice." }
+      how: "Pour over plenty of ice." },
+    { name: "Brandy Orange Smash", glass: "short", colours: ["#ffc562", "#e88a2c"],
+      items: ["2 shots brandy", "Juice of half an orange", "1 tsp sugar"],
+      how: "Stir the sugar into the orange juice until dissolved. Add the brandy and plenty of ice, and stir until cold." }
   ]},
   { name: "Warm", note: "Served hot, so mind your fingers.", drinks: [
     { name: "Toffee Apple Toddy", glass: "mug", colours: ["#f3b552", "#dc8a2e"],
@@ -288,7 +320,13 @@ const MENU = [
       how: "Half fill an iced glass with grapefruit juice, add the lime and top with lemonade." },
     { name: "Tropical Fizz", glass: "tall", colours: ["#ffe27a", "#ffc04a", "#ff9a3c"], free: true,
       items: ["Tropical juice", "Squeeze of lime", "Lemonade"],
-      how: "Half fill an iced glass with tropical juice, add the lime and top with lemonade." }
+      how: "Half fill an iced glass with tropical juice, add the lime and top with lemonade." },
+    { name: "Spiced Orange Hot Chocolate", glass: "mug", colours: ["#b8764f", "#6b3823"], free: true, milk: true,
+      items: ["Hot chocolate", "Strip of orange peel", "Pinch of cinnamon"],
+      how: "Make the hot chocolate, stir in the cinnamon and leave the peel in for a few minutes." },
+    { name: "Hot Spiced Orange", glass: "mug", colours: ["#ffc04d", "#f0902a"], free: true,
+      items: ["Hot orange juice", "Pinch of cinnamon", "Honey"],
+      how: "Warm the orange juice gently with the cinnamon, pour into a mug and sweeten to taste." }
   ]},
   { name: "Tea, coffee and fizzy", note: "The classics, all alcohol-free.", drinks: [
     { name: "Tea", glass: "mug", colours: ["#d9a06a", "#b8763f"], free: true,
@@ -349,7 +387,7 @@ menuEl.innerHTML = MENU.map((s, i) => `
       <details class="drink">
         <summary>${glass(d)}<div>
           <h3>${d.name}</h3>
-          <p class="contents">${d.items.map(x => x.replace(/^(\d+ shots?|Half|Pinch of|Dash of|Splash of|Drizzle of|Squeeze of|Wedge of|Strip of|Can of|\d+ tsp|\d+ dashes of) /, "")).map((x, n) => n ? x.replace(/^(Orange|Cranberry|Pink|Lemonade|Apple|Pineapple|Cola|Any|Hot|Grenadine|Sugar|Tropical|Milk|Ice|Slice)/, m => m.toLowerCase()) : x[0].toUpperCase() + x.slice(1)).join(", ")}</p>
+          <p class="contents">${d.items.map(x => x.replace(/^(\d+ shots?|Half|Pinch of|Dash of|Splash of|Drizzle of|Squeeze of|Wedge of|Strip of|Can of|Juice of half an|½ shot|\d+ tsp|\d+ dashes of) /, "")).map((x, n) => n ? x.replace(/^(Orange|Cranberry|Pink|Lemonade|Apple|Pineapple|Cola|Any|Hot|Grenadine|Sugar|Tropical|Milk|Ice|Slice|Prosecco|Honey)/, m => m.toLowerCase()) : x[0].toUpperCase() + x.slice(1)).join(", ")}</p>
           ${d.free ? '<span class="tag">Alcohol-free</span>' : ""}${d.milk ? '<span class="tag milk">Contains milk</span>' : ""}
           <span class="how"></span>
         </div></summary>
@@ -376,7 +414,7 @@ const allDrinks = MENU.flatMap(s => s.drinks);
 menuEl.querySelectorAll(".drink").forEach((el, i) => {
   const d = allDrinks[i];
   el.words = words([d.name, el.querySelector(".contents").textContent, d.free ? "alcohol-free" : "",
-    d.milk ? "milk" : "", { shot: "shot", mug: "hot warm", can: "can" }[d.glass] || ""].join(" "));
+    d.milk ? "milk" : "", { shot: "shot", mug: "hot warm", can: "can", flute: "fizz" }[d.glass] || ""].join(" "));
 });
 function show(section) {
   const query = words(searchEl.value).map(w => w.length > 3 ? w.replace(/s$/, "") : w);
